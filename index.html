@@ -93,7 +93,7 @@
         <p class="desc">相方の手を見て20秒ひたすら餅を叩く。手を叩いたら即終了</p>
       </div>
     </a>
-    <a class="card" href="https://sa008ta.github.io/ore-no-pudding/" data-sheet="1f80haG76G1V8Xja2zfOXZVPP-HUYW8uWdKVNIk3WIsQ" data-mode="pid" data-col="3" data-exclude="chkpid0001,pid">
+    <a class="card" href="https://sa008ta.github.io/ore-no-pudding/" data-sb="pudding">
       <img src="cover-pudding.png" alt="俺のプリン">
       <div class="body">
         <p class="name">🍮 俺のプリン</p>
@@ -123,8 +123,16 @@
 (async () => {
   const grid = document.querySelector('.grid');
   if (!grid) return;
-  const cards = [...grid.querySelectorAll('.card[data-sheet]')];
+  const cards = [...grid.querySelectorAll('.card[data-sheet], .card[data-sb]')];
+  const SB_URL = 'https://nxgrnpacdfvjmjkdevyp.supabase.co';
+  const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54Z3JucGFjZGZ2am1qa2RldnlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDQ4OTksImV4cCI6MjExMTgyMDg5OX0._LknOqCYTJqqvtnSyjoL2l04yoSg1w3GHyh-wbYRDtk';
   async function count(card) {
+    if (card.dataset.sb) {
+      const res = await fetch(SB_URL + '/rest/v1/scores?game=eq.' + card.dataset.sb + '&select=pid', { method: 'HEAD', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, Prefer: 'count=exact' } });
+      const cr = res.headers.get('content-range') || '';
+      const n = parseInt(cr.split('/')[1] || '0', 10);
+      return isNaN(n) ? -1 : n;
+    }
     const res = await fetch('https://docs.google.com/spreadsheets/d/' + card.dataset.sheet + '/gviz/tq?tqx=out:json&_=' + Date.now());
     const txt = await res.text();
     const j = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
